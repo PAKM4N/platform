@@ -175,6 +175,26 @@ n8n.mercamicro.es {
 
 	encode zstd gzip
 
+	# MCP + OAuth + frontend mínimo para consentimiento/login
+	@mcp_public {
+		path /.well-known/*
+		path /mcp-oauth/*
+		path /mcp-server/*
+		path /oauth/consent
+		path /signin
+		path /rest/login
+		path /rest/settings
+		path /rest/consent/*
+		path /static/*
+		path /assets/*
+		path /favicon.ico
+	}
+
+	handle @mcp_public {
+		reverse_proxy http://172.22.121.20:5678
+	}
+
+	# Panel completo accesible solo desde red interna
 	@internal {
 		remote_ip 172.22.121.0/24
 	}
@@ -185,5 +205,18 @@ n8n.mercamicro.es {
 
 	handle {
 		respond "Forbidden" 403
+	}
+}
+
+# Galaxia Online · TI4 MVP · aislado en platform-edge
+ti.pakm4n.es, ti.mercamicro.es {
+	log {
+		output stdout
+		format json
+	}
+	encode zstd gzip
+	reverse_proxy galaxia-online:8080 {
+		health_uri /healthz
+		lb_try_duration 3s
 	}
 }
